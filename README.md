@@ -34,6 +34,8 @@ A repository demonstrating advanced use cases of dbt in the following areas:
     - [Running dbt from python](#running-dbt-from-python)
     - [Conferences](#conferences)
 
+- [References](#references)
+
 See something incorrect, open an [issue](https://github.com/pgoslatara/dbt-beyond-the-basics/issues/new)!
 
 Want to see something else included, open an [issue](https://github.com/pgoslatara/dbt-beyond-the-basics/issues/new) 😉!
@@ -49,7 +51,7 @@ Continuous Integration (CI) is the process of codifying standards, these range f
 To install `pre-commit` run:
 
 ```shell
-pip install pre-commit
+uv pip install pre-commit
 ```
 
 Then install the hooks specified in your `.pre-commit-config.yaml` file:
@@ -92,7 +94,7 @@ For an example `.pre-commit-config.yaml` file, see the [file](https://github.com
 
 Most pre-commit hooks are "isolated" hooks in the sense that pre-commit creates a dedicated, isolated environment for each hook to run in. In effect this means that the python environment the hook runs in is not the same as the python environment you are working in locally.
 
-For example, you `pip install` the `sqlfmt` package and your local environment now has version `0.23.0` installed. You may run `sqlfmt models` to format your dbt models after making some changes. When you are ready to commit your changes pre-commit also runs `sqlfmt`, however it will use a different python environment to do so, potentially resulting in conflicting changes.
+For example, you `uv pip install` the `sqlfmt` package and your local environment now has version `0.23.0` installed. You may run `sqlfmt models` to format your dbt models after making some changes. When you are ready to commit your changes pre-commit also runs `sqlfmt`, however it will use a different python environment to do so, potentially resulting in conflicting changes.
 
 One way to avoid this is to use `local` hooks. These are hooks that run in the same python environment that you are developing in. For example, this "isolated" hook:
 
@@ -119,6 +121,40 @@ hooks:
 ```
 
 The primary advantage of this change is that your local environment and pre-commit are now configured to use the same python environment and the same `sqlfmt` version. A tangential benefit is that updates to packages used in pre-commit now only require updating of the python package. Previously this would have required updating both the python package and the pre-commit hook, a process which if not done correctly could result in a mis-matched setup.
+
+### prek: a faster alternative to pre-commit
+
+[prek](https://github.com/j178/prek) is a drop-in replacement for `pre-commit`, re-engineered in Rust. It reads the same `.pre-commit-config.yaml` files so switching requires no configuration changes. Key advantages include:
+
+- **Speed**: prek executes significantly faster than `pre-commit`. Repositories are cloned in parallel, hooks are installed in parallel when their dependencies are disjoint, and hooks can run concurrently by priority.
+- **No Python dependency**: prek ships as a single binary — no need to install Python or any other runtime. It automatically installs the required Python version and creates a virtual environment for hooks that need one.
+- **Lower disk usage**: prek uses approximately half the disk space of `pre-commit` for cached hook environments.
+- **Monorepo support**: built-in support for workspaces where each subproject can have its own `.pre-commit-config.yaml` file.
+- **Built-in hooks**: prek implements several common hooks natively in Rust, making them faster than their Python counterparts.
+
+To install `prek`:
+
+```shell
+# macOS / Linux
+brew install j178/tap/prek
+
+# Or via pip / uv
+uv pip install prek
+```
+
+Then install the hooks (same command as `pre-commit`):
+
+```shell
+prek install
+```
+
+Run hooks manually with:
+
+```shell
+prek run --all-files
+```
+
+prek is already used by projects such as CPython, Apache Airflow, and FastAPI. For more details, see the [prek documentation](https://prek.j178.dev/).
 
 ## dbt Artifacts and Pytest
 
@@ -204,7 +240,7 @@ Running `dbt-bouncer` involves three steps:
 
 1. Install the package:
     ```bash
-    pip install dbt-bouncer
+    uv pip install dbt-bouncer
     ```
 
 2. Create a `dbt-bouncer.yml` configuration file, see [dbt-bouncer.yml](./dbt-bouncer.yml) for an example. This file lists all the checks we want to apply to this dbt project.
@@ -453,3 +489,7 @@ In version 1.5, dbt introduced [programmatic invocations](https://docs.getdbt.co
 This repository accompanies some conference talks:
 - [NL dbt meetup: 2nd Edition](https://www.meetup.com/amsterdam-dbt-meetup/events/293640417/): "CI for dbt: Beyond the basics!", slides available [here](https://docs.google.com/presentation/d/1Y5fx4h97IY0wpsutt92nPLO1UDUcrq6YdVKt-UuL93c/edit#slide=id.p).
 - [MDSFest](https://www.linkedin.com/events/7091868349487353856/): "CI for dbt: Beyond the basics!", slides available [here](https://docs.google.com/presentation/d/1M0475jIX41uxT-nLPWlymUkstuUzkq-LppZqT_o759Q/edit#slide=id.g260e469f8e9_0_7), video available [here](https://www.youtube.com/watch?v=bRKk6F07G58).
+
+# References
+
+- [GitLab dbt Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/): a comprehensive and regularly updated guide covering GitLab's approach to dbt, including project structure, style conventions, testing strategies, and CI/CD patterns.

@@ -1,6 +1,8 @@
 packages:
-  - package: calogica/dbt_expectations
-    version: 0.10.4
-  - package: calogica/dbt_date
-    version: 0.10.1
-sha1_hash: 1ab879bc03889bcd2140c4e88f48a1c21cca618c
+  - name: dbt_expectations
+    package: metaplane/dbt_expectations
+    version: 0.10.10
+  - name: dbt_date
+    package: godatadriven/dbt_date
+    version: 0.21.0
+sha1_hash: f781a7a7fe48bb4191ab6f984e279151d2acbdd7
